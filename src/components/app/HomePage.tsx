@@ -24,7 +24,7 @@ export type Ride = {
   fare: number;
 }
 
-export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScreen) => void }) {
+export default function HomePage({ navigateTo, onLogout }: { navigateTo: (screen: AppScreen) => void, onLogout: () => void }) {
   const [stage, setStage] = useState<Stage>("idle");
   const [destination, setDestination] = useState("");
   const [service, setService] = useState<ServiceType>("Bike");
@@ -81,7 +81,7 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScree
     <div className="relative h-screen w-full overflow-hidden bg-secondary md:flex md:items-center md:justify-center">
       <div className="relative h-full w-full md:max-w-sm md:h-[95vh] md:max-h-[800px] md:rounded-2xl md:shadow-2xl overflow-hidden bg-background flex flex-col">
 
-        <SideMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} navigateTo={navigateTo}/>
+        <SideMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} navigateTo={navigateTo} onLogout={onLogout}/>
 
         <div className={cn("relative w-full transition-all duration-300", 
             stage === 'idle' || stage === 'searching' ? 'flex-grow' : 'h-[40%]'

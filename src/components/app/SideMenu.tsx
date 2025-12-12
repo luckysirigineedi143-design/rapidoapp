@@ -10,6 +10,7 @@ interface SideMenuProps {
   isOpen: boolean;
   onClose: () => void;
   navigateTo: (screen: AppScreen) => void;
+  onLogout: () => void;
 }
 
 const menuItems: { icon: React.ElementType, label: string, screen: AppScreen }[] = [
@@ -23,11 +24,16 @@ const toolItems = [
     { icon: Zap, label: "Dynamic Pricing", href: "/tools/dynamic-pricing"},
 ]
 
-export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps) {
+export default function SideMenu({ isOpen, onClose, navigateTo, onLogout }: SideMenuProps) {
   const handleNavigation = (screen: AppScreen) => {
     navigateTo(screen);
     onClose();
   };
+
+  const handleLogout = () => {
+    onLogout();
+    onClose();
+  }
 
   return (
     <>
@@ -87,7 +93,7 @@ export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps)
 
             </div>
             <div className="mt-auto p-6">
-                <Button variant="outline" className="w-full justify-start text-lg h-12 gap-4" onClick={() => navigateTo('login')}>
+                <Button variant="outline" className="w-full justify-start text-lg h-12 gap-4" onClick={handleLogout}>
                     <LogOut className="text-destructive"/> Logout
                 </Button>
             </div>

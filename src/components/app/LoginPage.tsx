@@ -8,9 +8,10 @@ import { useToast } from '@/hooks/use-toast';
 import { Bike, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from '../ui/label';
+import type { User } from '@/app/page';
 
 interface LoginPageProps {
-  onLoginSuccess: () => void;
+  onLoginSuccess: (user: User) => void;
 }
 
 export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
@@ -80,7 +81,11 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
     // Simulate API call
     setTimeout(() => {
       setIsLoading(false);
-      onLoginSuccess();
+      onLoginSuccess({
+        name: fullName,
+        email: email,
+        phone: phoneNumber
+      });
     }, 1000);
   };
 

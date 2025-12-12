@@ -1,6 +1,6 @@
 "use client";
 
-import type { AppScreen } from "@/app/page";
+import type { AppScreen, User as UserType } from "@/app/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -18,6 +18,8 @@ import {
   History,
   Wallet,
   Home,
+  LogOut,
+  Edit,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -42,8 +44,12 @@ const bottomNavItems: { icon: React.ElementType; label: string; screen: AppScree
 
 export default function ProfilePage({
   navigateTo,
+  user,
+  onLogout,
 }: {
   navigateTo: (screen: AppScreen) => void;
+  user: UserType | null;
+  onLogout: () => void;
 }) {
   return (
     <div className="min-h-screen bg-secondary flex flex-col">
@@ -60,15 +66,17 @@ export default function ProfilePage({
           <CardContent className="p-0">
             <div className="flex items-center justify-between p-4 border-b">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full border-2 border-primary flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full border-2 border-primary flex items-center justify-center bg-secondary">
                   <User className="w-6 h-6 text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="font-bold">lokesh Lokesh</p>
-                  <p className="text-sm text-muted-foreground">7286865142</p>
+                  <p className="font-bold">{user?.name || 'Guest User'}</p>
+                  <p className="text-sm text-muted-foreground">{user?.phone || 'N/A'}</p>
                 </div>
               </div>
-              <ChevronRight className="text-muted-foreground" />
+              <Button variant="ghost" size="icon">
+                <Edit className="text-muted-foreground" />
+              </Button>
             </div>
             <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-4">
@@ -107,6 +115,12 @@ export default function ProfilePage({
             ))}
           </CardContent>
         </Card>
+        
+        <div className="pt-4">
+            <Button variant="outline" className="w-full justify-center h-12 gap-4 text-destructive hover:text-destructive" onClick={onLogout}>
+                <LogOut/> Logout
+            </Button>
+        </div>
       </main>
 
       <footer className="sticky bottom-0 bg-background border-t">
