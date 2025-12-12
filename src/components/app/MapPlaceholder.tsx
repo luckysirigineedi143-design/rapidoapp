@@ -3,12 +3,43 @@
 import { cn } from "@/lib/utils";
 import { User, Navigation } from "lucide-react";
 import type { MatchCaptainOutput } from "@/ai/flows/captain-matching";
+import { useEffect, useState } from "react";
 
 interface MapPlaceholderProps {
   captainDetails: MatchCaptainOutput | null;
 }
 
 export default function MapPlaceholder({ captainDetails }: MapPlaceholderProps) {
+    const [captainPosition, setCaptainPosition] = useState({ top: 'calc(50% - 4rem)', left: 'calc(50% + 4rem)' });
+
+    useEffect(() => {
+        if (captainDetails) {
+            const interval = setInterval(() => {
+                // Simulate captain moving closer
+                setCaptainPosition(prev => {
+                    const topNum = parseFloat(prev.top.match(/-?\d+\.?\d*/)?.[0] || '0');
+                    const leftNum = parseFloat(prev.left.match(/-?\d+\.?\d*/)?.[0] || '0');
+
+                    // Move towards center (50%)
+                    const newTop = 50 + (topNum - 50) * 0.9;
+                    const newLeft = 50 + (leftNum - 50) * 0.9;
+                    
+                    if (Math.abs(newTop - 50) < 1 && Math.abs(newLeft - 50) < 1) {
+                         clearInterval(interval);
+                         return { top: '50%', left: '50%'};
+                    }
+
+                    return { top: `${newTop}%`, left: `${newLeft}%` };
+                });
+            }, 3000); // Update every 3 seconds
+            return () => clearInterval(interval);
+        } else {
+            // Reset position when there are no captain details
+            setCaptainPosition({ top: 'calc(50% - 4rem)', left: 'calc(50% + 4rem)' });
+        }
+    }, [captainDetails]);
+
+
   return (
     <div className="absolute inset-0 h-full w-full bg-secondary">
       {/* This is a visual placeholder for a map. */}
@@ -27,9 +58,10 @@ export default function MapPlaceholder({ captainDetails }: MapPlaceholderProps) 
       {/* Captain Location Marker */}
       {captainDetails && (
          <div className={cn(
-          "absolute transition-all duration-1000 ease-in-out",
-          "top-[calc(50%-4rem)] left-[calc(50%+4rem)]" // Example position
-        )}>
+          "absolute transition-all duration-1000 ease-in-out -translate-x-1/2 -translate-y-1/2",
+        )}
+        style={{top: captainPosition.top, left: captainPosition.left}}
+        >
           <div className="relative rounded-full bg-card p-2 shadow-lg">
             <Navigation className="h-6 w-6 -rotate-45 text-foreground" />
           </div>
