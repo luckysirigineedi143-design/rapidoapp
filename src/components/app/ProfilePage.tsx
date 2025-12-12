@@ -16,9 +16,8 @@ import {
   ChevronRight,
   User,
   Star,
-  Bike,
-  Wallet,
   History,
+  Wallet,
   Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
