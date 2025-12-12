@@ -57,9 +57,9 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-secondary p-4">
       <main className="w-full max-w-md">
-        <Card className="shadow-2xl">
+        <Card className="shadow-lg">
           <CardHeader className="text-center">
             <CardTitle className="text-4xl font-bold text-primary">RapidGo</CardTitle>
             <CardDescription>Your smart ride-hailing app</CardDescription>
@@ -84,7 +84,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                     />
                   </div>
                 </div>
-                <Button type="submit" style={{height: '56px'}} className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
+                <Button size="xl" className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
                 </Button>
               </form>
@@ -105,7 +105,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                     required
                   />
                 </div>
-                <Button type="submit" style={{height: '56px'}} className="w-full font-bold" disabled={isLoading}>
+                <Button size="xl" className="w-full font-bold" disabled={isLoading || otp.length !== 4}>
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Verify & Proceed'}
                 </Button>
               </form>

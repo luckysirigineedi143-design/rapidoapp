@@ -51,7 +51,7 @@ export default function BookingSheet({
         </AlertDescription>
       </Alert>
       
-      <div className="flex-grow">
+      <div className="flex-grow overflow-y-auto">
         <ServiceSelector selectedService={service} onServiceChange={onServiceChange} />
       </div>
 
@@ -74,7 +74,7 @@ export default function BookingSheet({
          </Button>
       </div>
 
-      <Button style={{height: '56px'}} className="w-full font-bold text-lg" onClick={handleBookNow}>
+      <Button size="xl" className="w-full font-bold text-lg" onClick={handleBookNow}>
         Book {service}
       </Button>
     </div>
