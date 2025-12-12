@@ -84,7 +84,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                     />
                   </div>
                 </div>
-                <Button type="submit" size="xl" className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
+                <Button type="submit" style={{height: '56px'}} className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
                 </Button>
               </form>
@@ -105,7 +105,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                     required
                   />
                 </div>
-                <Button type="submit" size="xl" className="w-full font-bold" disabled={isLoading}>
+                <Button type="submit" style={{height: '56px'}} className="w-full font-bold" disabled={isLoading}>
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Verify & Proceed'}
                 </Button>
               </form>

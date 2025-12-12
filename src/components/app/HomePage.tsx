@@ -77,17 +77,39 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScree
     }
   }
   
-  const mapHeight = stage === 'reviewing_fare' ? '40%' : '60%';
+  const getMapHeight = () => {
+    switch(stage) {
+        case 'idle':
+        case 'searching':
+            return 'h-[70%]';
+        case 'reviewing_fare':
+            return 'h-[40%]';
+        default:
+            return 'h-[60%]';
+    }
+  }
+
+  const getSheetHeight = () => {
+    switch(stage) {
+        case 'idle':
+        case 'searching':
+            return 'h-[30%]';
+        case 'reviewing_fare':
+            return 'h-[60%]';
+        default:
+            return 'h-[40%]';
+    }
+  }
 
   return (
     <div className="relative h-screen w-full overflow-hidden">
       <SideMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} navigateTo={navigateTo}/>
 
-      <div className={cn("relative w-full transition-all duration-300", stage === 'reviewing_fare' ? 'h-[40%]' : 'h-[60%]')}>
+      <div className={cn("relative w-full transition-all duration-300", getMapHeight())}>
         <MapPlaceholder captainDetails={captainDetails} />
       </div>
       
-      <div className={cn("absolute bottom-0 left-0 right-0 bg-background rounded-t-2xl shadow-2xl flex flex-col transition-all duration-300", stage === 'reviewing_fare' ? 'h-[60%]' : 'h-[40%]')}>
+      <div className={cn("absolute bottom-0 left-0 right-0 bg-background rounded-t-2xl shadow-2xl flex flex-col transition-all duration-300", getSheetHeight())}>
         {stage === 'idle' && (
             <div className="p-4 flex-grow flex flex-col justify-end">
               <Card 
