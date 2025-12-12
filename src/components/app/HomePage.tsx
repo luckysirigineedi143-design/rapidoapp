@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Menu, MapPin, User } from "lucide-react";
+import { Loader2, Menu, MapPin, User, ArrowLeft, Plus } from "lucide-react";
 
 import MapPlaceholder from "./MapPlaceholder";
-import { Input } from "../ui/input";
 import BookingSheet from "./BookingSheet";
 import RideStatus from "./RideStatus";
 import type { MatchCaptainOutput } from "@/ai/flows/captain-matching";
@@ -13,6 +12,7 @@ import SearchOverlay from "./SearchOverlay";
 import TripSummaryCard from "./TripSummaryCard";
 import SideMenu from "./SideMenu";
 import type { AppScreen } from "@/app/page";
+import { Card } from "../ui/card";
 
 type Stage = "idle" | "searching" | "reviewing_fare" | "finding_captain" | "on_ride" | "post_ride";
 export type ServiceType = "Bike" | "Auto" | "Cab";
@@ -54,8 +54,6 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScree
         fare: 120, // Dummy fare
       };
       setCompletedRides(prev => [newRide, ...prev]);
-      // In a real app you would save this to a persistent store.
-      // For now, we'll pass it via localStorage.
       if (typeof window !== 'undefined') {
         localStorage.setItem('rideHistory', JSON.stringify([newRide, ...completedRides]));
       }
@@ -68,29 +66,24 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScree
     setDestination("");
     setCaptainDetails(null);
   };
+  
+  const handleBack = () => {
+    if (stage === 'reviewing_fare') {
+      setStage('searching');
+    } else {
+      setStage('idle');
+    }
+  }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden" style={{'--map-height': '75%'}}>
+    <div className="relative h-screen w-full overflow-hidden" style={{'--map-height': '60%'}}>
       <SideMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} navigateTo={navigateTo}/>
 
       <div className="h-[var(--map-height)]">
         <MapPlaceholder captainDetails={captainDetails} />
       </div>
       
-      <div className="absolute bottom-0 left-0 right-0 h-[calc(100%-var(--map-height))] bg-background rounded-t-2xl shadow-2xl p-4 flex flex-col gap-4">
-        {stage === 'idle' && (
-           <div className="flex flex-col gap-4">
-            <div className="relative">
-              <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-              <Input
-                placeholder="Where to?"
-                className="h-14 pl-12 text-lg shadow-md bg-secondary"
-                onFocus={() => setStage('searching')}
-                readOnly
-              />
-            </div>
-           </div>
-        )}
+      <div className="absolute bottom-0 left-0 right-0 h-[calc(100%-var(--map-height)+1rem)] bg-background rounded-t-2xl shadow-2xl flex flex-col">
         {stage === 'reviewing_fare' && (
           <BookingSheet
             service={service}
@@ -103,15 +96,52 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScree
 
       {/* Top Bar */}
       <div className="absolute top-0 left-0 right-0 z-10 p-4">
-        <div className="flex items-center justify-between">
-           <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => setIsMenuOpen(true)}>
-             <Menu />
-          </Button>
-           <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => navigateTo('profile')}>
-             <User />
-          </Button>
-        </div>
+         {stage === 'idle' && (
+            <div className="flex items-center justify-between">
+               <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => setIsMenuOpen(true)}>
+                 <Menu />
+              </Button>
+               <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => navigateTo('profile')}>
+                 <User />
+              </Button>
+            </div>
+         )}
+        {stage === 'reviewing_fare' && (
+            <div className="flex items-center justify-between gap-2">
+                <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={handleBack}>
+                    <ArrowLeft />
+                </Button>
+                <div className="flex-grow space-y-1">
+                    <Card className="p-3 shadow-lg">
+                        <div className="flex items-center gap-2 text-sm">
+                            <div className="h-2 w-2 rounded-full bg-green-500 ring-2 ring-green-500/30"></div>
+                            <p>16-2-35, Kall...</p>
+                        </div>
+                    </Card>
+                     <Card className="p-3 shadow-lg">
+                        <div className="flex items-center gap-2 text-sm">
+                           <MapPin className="text-destructive" size={16}/>
+                            <p>Palakollu, An...</p>
+                        </div>
+                    </Card>
+                </div>
+                 <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg">
+                    <Plus />
+                </Button>
+            </div>
+        )}
       </div>
+
+      {stage === 'idle' && (
+        <div className="absolute bottom-10 left-4 right-4">
+          <Card 
+            className="p-4 flex items-center gap-4 cursor-pointer hover:bg-secondary/80 shadow-2xl" 
+            onClick={() => setStage('searching')}>
+            <MapPin className="text-muted-foreground" size={20} />
+            <span className="text-lg text-muted-foreground">Where to?</span>
+          </Card>
+        </div>
+      )}
       
       {/* Full screen overlays */}
       <SearchOverlay 
