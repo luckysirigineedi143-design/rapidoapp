@@ -4,8 +4,9 @@ import { useState } from 'react';
 import LoginPage from '@/components/app/LoginPage';
 import HomePage from '@/components/app/HomePage';
 import RideHistoryPage from '@/app/ride-history/page';
+import ProfilePage from '@/components/app/ProfilePage';
 
-type AppScreen = 'login' | 'home' | 'history';
+export type AppScreen = 'login' | 'home' | 'history' | 'profile';
 
 export default function Home() {
   const [screen, setScreen] = useState<AppScreen>('login');
@@ -30,6 +31,8 @@ export default function Home() {
         return <HomePage navigateTo={navigateTo} />;
       case 'history':
         return <RideHistoryPage navigateTo={navigateTo} />;
+      case 'profile':
+        return <ProfilePage navigateTo={navigateTo} />;
       default:
         return <LoginPage onLoginSuccess={handleLoginSuccess} />;
     }

@@ -12,6 +12,7 @@ import { Button } from "../ui/button";
 import SearchOverlay from "./SearchOverlay";
 import TripSummaryCard from "./TripSummaryCard";
 import SideMenu from "./SideMenu";
+import type { AppScreen } from "@/app/page";
 
 type Stage = "idle" | "searching" | "reviewing_fare" | "finding_captain" | "on_ride" | "post_ride";
 export type ServiceType = "Bike" | "Auto" | "Cab";
@@ -22,7 +23,7 @@ export type Ride = {
   fare: number;
 }
 
-export default function HomePage({ navigateTo }: { navigateTo: (screen: 'history') => void }) {
+export default function HomePage({ navigateTo }: { navigateTo: (screen: AppScreen) => void }) {
   const [stage, setStage] = useState<Stage>("idle");
   const [destination, setDestination] = useState("");
   const [service, setService] = useState<ServiceType>("Bike");
@@ -106,7 +107,7 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: 'history
            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => setIsMenuOpen(true)}>
              <Menu />
           </Button>
-           <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg">
+           <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-card shadow-lg" onClick={() => navigateTo('profile')}>
              <User />
           </Button>
         </div>

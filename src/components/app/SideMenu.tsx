@@ -3,11 +3,12 @@
 import { History, Home, LogOut, Wallet, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
+import type { AppScreen } from "@/app/page";
 
 interface SideMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  navigateTo: (screen: 'history' | 'home') => void;
+  navigateTo: (screen: AppScreen) => void;
 }
 
 const menuItems = [
@@ -17,7 +18,7 @@ const menuItems = [
 ];
 
 export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps) {
-  const handleNavigation = (screen: 'history' | 'home') => {
+  const handleNavigation = (screen: AppScreen) => {
     navigateTo(screen);
     onClose();
   };
@@ -51,7 +52,7 @@ export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps)
             {menuItems.map((item) => (
               <button
                 key={item.label}
-                onClick={() => handleNavigation(item.screen as 'history' | 'home')}
+                onClick={() => handleNavigation(item.screen as AppScreen)}
                 className="flex items-center gap-4 p-3 rounded-lg text-lg font-medium hover:bg-secondary"
               >
                 <item.icon className="text-primary" />

@@ -7,9 +7,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Ride } from "@/components/app/HomePage";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import type { AppScreen } from "../page";
 
 
-export default function RideHistoryPage({ navigateTo }: { navigateTo: (screen: 'home') => void }) {
+export default function RideHistoryPage({ navigateTo }: { navigateTo: (screen: AppScreen) => void }) {
   const [rides, setRides] = useState<Ride[]>([]);
 
   useEffect(() => {
