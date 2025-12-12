@@ -42,20 +42,18 @@ export default function BookingSheet({
   };
   
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <h2 className="text-2xl font-bold text-center">Review your ride</h2>
-      
+    <div className="flex flex-col gap-4 p-4">
       <ServiceSelector selectedService={service} onServiceChange={onServiceChange} />
 
-      <div className="flex justify-between items-center rounded-lg bg-secondary p-4">
+      <div className="flex justify-between items-center rounded-lg bg-secondary p-3">
         <div className="flex items-center gap-3">
             <Wallet className="text-primary"/>
-            <span className="font-medium">Wallet</span>
+            <span className="font-medium">Cash</span>
         </div>
-        <span className="font-semibold">₹ 350.50</span>
+         <Button variant="ghost" size="sm">Switch</Button>
       </div>
 
-      <Button size="xl" className="w-full font-bold" onClick={handleBookNow}>
+      <Button style={{height: '56px'}} className="w-full font-bold text-lg" onClick={handleBookNow}>
         Book {service}
       </Button>
     </div>
