@@ -13,9 +13,9 @@ interface SideMenuProps {
 }
 
 const menuItems = [
-  { icon: Home, label: "Home", screen: "home", href: "#" },
-  { icon: History, label: "Ride History", screen: "history", href: "#" },
-  { icon: Wallet, label: "Wallet", screen: "home", href: "#" }, // Placeholder
+  { icon: Home, label: "Home", screen: "home" },
+  { icon: History, label: "Ride History", screen: "history" },
+  { icon: Wallet, label: "Wallet", screen: "wallet" },
 ];
 
 const toolItems = [
