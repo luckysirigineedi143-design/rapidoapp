@@ -21,6 +21,9 @@ export default function Home() {
   const navigateTo = (targetScreen: AppScreen) => {
     if (isLoggedIn) {
       setScreen(targetScreen);
+    } else if (targetScreen === 'login') {
+      setIsLoggedIn(false);
+      setScreen('login');
     }
   }
 

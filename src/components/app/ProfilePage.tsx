@@ -17,10 +17,12 @@ import {
   User,
   Star,
   Bike,
-  Train,
-  Box,
-  Globe,
+  Wallet,
+  History,
+  Home,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
 
 const menuItems = [
   { icon: HelpCircle, label: "Help" },
@@ -33,11 +35,10 @@ const menuItems = [
   { icon: Bell, label: "Notifications" },
 ];
 
-const bottomNavItems = [
-  { icon: Bike, label: "Ride", screen: "home" },
-  { icon: Train, label: "Metro", screen: "home" },
-  { icon: Box, label: "Parcel", screen: "home" },
-  { icon: Globe, label: "Travel", screen: "home" },
+const bottomNavItems: { icon: React.ElementType; label: string; screen: AppScreen }[] = [
+  { icon: Home, label: "Home", screen: "home" },
+  { icon: History, label: "History", screen: "history" },
+  { icon: Wallet, label: "Wallet", screen: "wallet" },
   { icon: User, label: "Profile", screen: "profile" },
 ];
 
@@ -88,9 +89,9 @@ export default function ProfilePage({
             {menuItems.map((item, index) => (
               <div
                 key={item.label}
-                className={`flex items-center justify-between p-4 ${
+                className={cn("flex items-center justify-between p-4",
                   index < menuItems.length - 1 ? "border-b" : ""
-                }`}
+                )}
               >
                 <div className="flex items-center gap-4">
                   <item.icon className="w-6 h-6 text-muted-foreground" />
@@ -116,10 +117,10 @@ export default function ProfilePage({
             <Button
               key={item.label}
               variant="ghost"
-              className={`flex flex-col h-full justify-center items-center gap-1 rounded-none ${
+              className={cn(`flex flex-col h-full justify-center items-center gap-1 rounded-none w-full`,
                 item.screen === "profile" ? "text-primary" : "text-muted-foreground"
-              }`}
-              onClick={() => navigateTo(item.screen as AppScreen)}
+              )}
+              onClick={() => navigateTo(item.screen)}
             >
               <item.icon className="w-6 h-6" />
               <span className="text-xs">{item.label}</span>

@@ -12,7 +12,7 @@ interface SideMenuProps {
   navigateTo: (screen: AppScreen) => void;
 }
 
-const menuItems = [
+const menuItems: { icon: React.ElementType, label: string, screen: AppScreen }[] = [
   { icon: Home, label: "Home", screen: "home" },
   { icon: History, label: "Ride History", screen: "history" },
   { icon: Wallet, label: "Wallet", screen: "wallet" },
@@ -59,7 +59,7 @@ export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps)
                 {menuItems.map((item) => (
                   <button
                     key={item.label}
-                    onClick={() => handleNavigation(item.screen as AppScreen)}
+                    onClick={() => handleNavigation(item.screen)}
                     className="flex items-center gap-4 p-3 rounded-lg text-lg font-medium hover:bg-secondary"
                   >
                     <item.icon className="text-primary" />
@@ -87,7 +87,7 @@ export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps)
 
             </div>
             <div className="mt-auto p-6">
-                <Button variant="outline" className="w-full justify-start text-lg h-12 gap-4">
+                <Button variant="outline" className="w-full justify-start text-lg h-12 gap-4" onClick={() => navigateTo('login')}>
                     <LogOut className="text-destructive"/> Logout
                 </Button>
             </div>
