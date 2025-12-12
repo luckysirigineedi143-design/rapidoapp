@@ -20,7 +20,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phoneNumber.length < 10) {
+    if (phoneNumber.length !== 10) {
       toast({
         variant: "destructive",
         title: "Invalid Phone Number",
@@ -71,17 +71,20 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                   <label htmlFor="phone" className="text-sm font-medium text-foreground/80">
                     Enter your mobile number
                   </label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="10-digit mobile number"
-                    className="h-14 text-lg"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
-                    required
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="p-3 rounded-md bg-secondary text-lg">+91</span>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="10-digit mobile number"
+                      className="h-14 text-lg flex-grow"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
+                      required
+                    />
+                  </div>
                 </div>
-                <Button type="submit" size="xl" className="w-full font-bold" disabled={isLoading}>
+                <Button type="submit" size="xl" className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
                   {isLoading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
                 </Button>
               </form>
@@ -108,7 +111,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
               </form>
             )}
           </CardContent>
-          <CardFooter className="flex flex-col items-center justify-center text-xs text-muted-foreground">
+          <CardFooter className="flex flex-col items-center justify-center text-xs text-muted-foreground text-center">
              <p>By continuing, you agree to our</p>
              <p><a href="#" className="underline">Terms of Service</a> & <a href="#" className="underline">Privacy Policy</a></p>
           </CardFooter>

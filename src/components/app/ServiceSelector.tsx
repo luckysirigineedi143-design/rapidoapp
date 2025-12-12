@@ -1,6 +1,6 @@
 "use client";
 
-import { Bike, Car, Package, Rocket, User } from "lucide-react";
+import { Bike, Car, Rocket, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ServiceType } from "./HomePage";
 import { Badge } from "../ui/badge";
@@ -11,8 +11,9 @@ interface ServiceSelectorProps {
 }
 
 const services: { name: ServiceType; icon: React.ElementType; description: string, eta: string; dropOff: string; price: string; fastest?: boolean }[] = [
-  { name: "Bike", icon: Bike, description: "Quick Bike rides", eta: "8 mins away", dropOff: "Drop 11:25 am", price: "₹98", fastest: true },
-  { name: "Auto", icon: Rocket, description: "Go anywhere rides", eta: "18 mins", dropOff: "Drop 11:37 am", price: "₹218" },
+  { name: "Bike", icon: Bike, description: "Quick Bike rides", eta: "8 mins away", dropOff: "Drop 11:25 am", price: "98", fastest: true },
+  { name: "Auto", icon: Rocket, description: "Go anywhere rides", eta: "18 mins", dropOff: "Drop 11:37 am", price: "218" },
+  { name: "Cab", icon: Car, description: "Comfortable sedans", eta: "12 mins", dropOff: "Drop 11:32 am", price: "250" },
 ];
 
 
@@ -46,7 +47,7 @@ export default function ServiceSelector({ selectedService, onServiceChange }: Se
             <p className="text-sm text-muted-foreground">{service.eta} <span className="text-xs">•</span> {service.dropOff}</p>
           </div>
           
-          <p className="font-bold text-lg">₹{service.price.replace('₹','')}</p>
+          <p className="font-bold text-lg">₹{service.price}</p>
 
         </button>
       ))}
