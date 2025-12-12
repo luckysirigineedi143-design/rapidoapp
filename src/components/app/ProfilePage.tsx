@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { AppScreen } from "@/app/page";
