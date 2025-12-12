@@ -10,6 +10,7 @@ import { Sheet, SheetContent } from "../ui/sheet";
 import BookingSheet from "./BookingSheet";
 import RideStatus from "./RideStatus";
 import type { MatchCaptainOutput } from "@/ai/flows/captain-matching";
+import { Button } from "../ui/button";
 
 type Stage = "idle" | "reviewing_fare" | "finding_captain" | "on_ride";
 export type ServiceType = "Bike" | "Auto" | "Cab";
