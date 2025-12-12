@@ -1,0 +1,71 @@
+"use client";
+
+import { History, Home, LogOut, Wallet, X } from "lucide-react";
+import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
+
+interface SideMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+  navigateTo: (screen: 'history' | 'home') => void;
+}
+
+const menuItems = [
+  { icon: Home, label: "Home", screen: "home" },
+  { icon: History, label: "Ride History", screen: "history" },
+  { icon: Wallet, label: "Wallet", screen: "home" }, // Placeholder
+];
+
+export default function SideMenu({ isOpen, onClose, navigateTo }: SideMenuProps) {
+  const handleNavigation = (screen: 'history' | 'home') => {
+    navigateTo(screen);
+    onClose();
+  };
+
+  return (
+    <>
+      {/* Overlay */}
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-black/60 transition-opacity",
+          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+        onClick={onClose}
+      />
+      {/* Menu */}
+      <div
+        className={cn(
+          "fixed top-0 left-0 h-full w-80 bg-card text-card-foreground shadow-2xl z-50 transform transition-transform duration-300 ease-in-out",
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+        <div className="p-6">
+            <div className="flex justify-between items-center mb-8">
+                 <h2 className="text-2xl font-bold text-primary">RapidGo</h2>
+                 <Button variant="ghost" size="icon" onClick={onClose}>
+                    <X />
+                 </Button>
+            </div>
+         
+          <nav className="flex flex-col gap-4">
+            {menuItems.map((item) => (
+              <button
+                key={item.label}
+                onClick={() => handleNavigation(item.screen as 'history' | 'home')}
+                className="flex items-center gap-4 p-3 rounded-lg text-lg font-medium hover:bg-secondary"
+              >
+                <item.icon className="text-primary" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 p-6">
+             <Button variant="outline" className="w-full justify-start text-lg h-12 gap-4">
+                <LogOut className="text-destructive"/> Logout
+            </Button>
+        </div>
+      </div>
+    </>
+  );
+}

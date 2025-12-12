@@ -1,23 +1,31 @@
 "use client";
 
-import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MessageCircle, Phone, ShieldAlert, Star } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import type { MatchCaptainOutput } from "@/ai/flows/captain-matching";
+import { useEffect, useState } from "react";
 
 interface RideStatusProps {
   captain: MatchCaptainOutput;
-  onNewRide: () => void;
+  onRideComplete: () => void;
 }
 
-export default function RideStatus({ captain, onNewRide }: RideStatusProps) {
+export default function RideStatus({ captain, onRideComplete }: RideStatusProps) {
   const captainPhoto = PlaceHolderImages.find(img => img.id === 'captain-photo');
 
   // Generate a random 4-digit PIN
-  const verificationPin = Math.floor(1000 + Math.random() * 9000).toString();
+  const [verificationPin] = useState(Math.floor(1000 + Math.random() * 9000).toString());
+
+  // Simulate ride completion after some time
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onRideComplete();
+    }, 15000); // 15 seconds for demo
+    return () => clearTimeout(timer);
+  }, [onRideComplete]);
 
   return (
     <Card className="rounded-t-2xl border-t-4 border-primary shadow-2xl">
@@ -61,7 +69,7 @@ export default function RideStatus({ captain, onNewRide }: RideStatusProps) {
                 <ShieldAlert /> <span className="ml-2 hidden sm:inline">SOS</span>
             </Button>
         </div>
-        <Button variant="link" onClick={onNewRide} className="w-full">Book Another Ride</Button>
+        <Button variant="link" onClick={onRideComplete} className="w-full text-muted-foreground">Cancel Ride</Button>
       </CardContent>
     </Card>
   );
