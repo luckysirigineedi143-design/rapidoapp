@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bike, Car, Loader2, Menu, MapPin, Rocket, User } from "lucide-react";
+import { Loader2, Menu, MapPin, User } from "lucide-react";
 
 import MapPlaceholder from "./MapPlaceholder";
 import { Input } from "../ui/input";
@@ -40,7 +40,6 @@ export default function HomePage({ navigateTo }: { navigateTo: (screen: 'history
     setStage("on_ride");
   };
 
-a
   const handleStartBooking = () => {
     setStage("finding_captain");
   };
