@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,13 +8,18 @@ import { useToast } from '@/hooks/use-toast';
 import { Bike, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from '../ui/label';
-import type { User } from '@/app/page';
+import type { UserProfile } from '@/app/page';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { useFirebase, useFirestore } from '@/firebase';
 
 interface LoginPageProps {
-  onLoginSuccess: (user: User) => void;
+  onLoginSuccess: (user: UserProfile) => void;
 }
 
 export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
+  const { auth } = useFirebase();
+  const firestore = useFirestore();
   const [view, setView] = useState<'splash' | 'login'>('splash');
   const [step, setStep] = useState<'number' | 'otp' | 'details'>('number');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -22,14 +27,45 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<any>(null);
   const { toast } = useToast();
+
+  const setupRecaptcha = useCallback(() => {
+    if (!auth) return;
+    if (!(window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+        }
+      });
+    }
+  }, [auth]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setView('login');
     }, 2500);
-    return () => clearTimeout(timer);
-  }, []);
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user && step !== 'details') {
+        // User is signed in but might need to provide details
+        // This is handled by the main page component
+      }
+    });
+
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [auth, step]);
+
+  useEffect(() => {
+    if (view === 'login' && step === 'number') {
+      setupRecaptcha();
+    }
+  }, [view, step, setupRecaptcha]);
+
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,32 +78,62 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
       return;
     }
     setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    setStep('otp');
-    toast({
-        title: "OTP Sent",
-        description: "An OTP has been sent to your mobile number.",
-    });
+    try {
+      const fullPhoneNumber = `+91${phoneNumber}`;
+      const appVerifier = (window as any).recaptchaVerifier;
+      const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
+      setConfirmationResult(result);
+      setStep('otp');
+      toast({
+          title: "OTP Sent",
+          description: "An OTP has been sent to your mobile number.",
+      });
+    } catch (error: any) {
+      console.error("Error sending OTP:", error);
+      toast({
+        variant: "destructive",
+        title: "Failed to send OTP",
+        description: error.message || "Please try again.",
+      });
+       // Reset reCAPTCHA
+      (window as any).recaptchaVerifier.render().then((widgetId: any) => {
+        grecaptcha.reset(widgetId);
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp !== '1234') { // Dummy OTP
+    if (!confirmationResult || otp.length !== 6) {
+      toast({
+        variant: "destructive",
+        title: "Invalid OTP",
+        description: "Please enter a valid 6-digit OTP.",
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await confirmationResult.confirm(otp);
+      // User is now signed in. The main App component will detect this.
+      // Now we need to check if we have their details.
+      // Since this is the login flow, we assume we need details.
+      setIsLoading(false);
+      setStep('details');
+    } catch (error: any) {
+      console.error("Error verifying OTP:", error);
       toast({
         variant: "destructive",
         title: "Invalid OTP",
         description: "The OTP you entered is incorrect.",
       });
-      return;
+      setIsLoading(false);
     }
-    setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    setStep('details');
   };
   
-  const handleCreateAccount = (e: React.FormEvent) => {
+  const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
      if (!fullName || !email) {
       toast({
@@ -77,16 +143,34 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
       });
       return;
     }
+    if (!auth.currentUser) {
+      toast({ variant: "destructive", title: "Authentication Error", description: "No signed-in user found." });
+      return;
+    }
+
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      onLoginSuccess({
-        name: fullName,
-        email: email,
-        phone: phoneNumber
+    const user = auth.currentUser;
+    const userProfile: UserProfile = {
+      name: fullName,
+      email: email,
+      phone: user.phoneNumber || `+91${phoneNumber}`,
+      role: 'user'
+    };
+
+    try {
+      const userDocRef = doc(firestore, 'users', user.uid);
+      await setDoc(userDocRef, userProfile);
+      onLoginSuccess(userProfile);
+    } catch (error: any) {
+      console.error("Error creating user profile:", error);
+      toast({
+        variant: "destructive",
+        title: "Failed to create account",
+        description: error.message || "Please try again.",
       });
-    }, 1000);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
 
@@ -112,6 +196,7 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                 />
               </div>
             </div>
+            <div id="recaptcha-container"></div>
             <Button size="xl" className="w-full font-bold" disabled={isLoading || phoneNumber.length !== 10}>
               {isLoading ? <Loader2 className="animate-spin" /> : 'Send OTP'}
             </Button>
@@ -128,14 +213,14 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                 id="otp"
                 type="text"
                 inputMode="numeric"
-                placeholder="4-digit OTP"
+                placeholder="6-digit OTP"
                 className="h-14 text-center text-2xl tracking-[1em]"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                 required
               />
             </div>
-            <Button size="xl" className="w-full font-bold" disabled={isLoading || otp.length !== 4}>
+            <Button size="xl" className="w-full font-bold" disabled={isLoading || otp.length !== 6}>
               {isLoading ? <Loader2 className="animate-spin" /> : 'Verify & Proceed'}
             </Button>
           </form>

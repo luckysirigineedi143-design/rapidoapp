@@ -1,6 +1,6 @@
 "use client";
 
-import type { AppScreen, User as UserType } from "@/app/page";
+import type { AppScreen, UserProfile } from "@/app/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -22,6 +22,8 @@ import {
   Edit,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useFirebase } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 
 const menuItems = [
@@ -48,9 +50,16 @@ export default function ProfilePage({
   onLogout,
 }: {
   navigateTo: (screen: AppScreen) => void;
-  user: UserType | null;
+  user: UserProfile | null;
   onLogout: () => void;
 }) {
+  const { auth } = useFirebase();
+  
+  const handleLogoutClick = () => {
+    signOut(auth);
+    onLogout();
+  }
+
   return (
     <div className="min-h-screen bg-secondary flex flex-col">
       <header className="bg-background/80 backdrop-blur-sm sticky top-0 z-30">
@@ -117,7 +126,7 @@ export default function ProfilePage({
         </Card>
         
         <div className="pt-4">
-            <Button variant="outline" className="w-full justify-center h-12 gap-4 text-destructive hover:text-destructive" onClick={onLogout}>
+            <Button variant="outline" className="w-full justify-center h-12 gap-4 text-destructive hover:text-destructive" onClick={handleLogoutClick}>
                 <LogOut/> Logout
             </Button>
         </div>

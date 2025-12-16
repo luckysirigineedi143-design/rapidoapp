@@ -5,6 +5,8 @@ import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import type { AppScreen } from "@/app/page";
 import Link from "next/link";
+import { useFirebase } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 interface SideMenuProps {
   isOpen: boolean;
@@ -25,12 +27,15 @@ const toolItems = [
 ]
 
 export default function SideMenu({ isOpen, onClose, navigateTo, onLogout }: SideMenuProps) {
+  const { auth } = useFirebase();
+
   const handleNavigation = (screen: AppScreen) => {
     navigateTo(screen);
     onClose();
   };
 
   const handleLogout = () => {
+    signOut(auth);
     onLogout();
     onClose();
   }
