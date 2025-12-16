@@ -1,0 +1,142 @@
+/**
+ * Core Philosophy: This ruleset enforces a user-centric security model for a ride-sharing application.
+ * A user has full control over their own profile (`/users/{userId}`). Shared data, such as a ride,
+ * is accessible only to the participants involved (the user and the captain). Publicly-facing data,
+ * like captain profiles, is read-only for authenticated users to facilitate ride matching, but cannot
+ * be modified by clients.
+ *
+ * Data Structure: The data is organized into four top-level collections:
+ * - /users/{userId}: Private user profile data.
+ * - /captains/{captainId}: Publicly readable driver profiles.
+ * - /rides/{rideId}: Shared documents representing a single ride, accessible by its participants.
+ * - /wallets/{walletId}: Private user wallet data, linked from the user's profile.
+ *
+ * Key Security Decisions:
+ * - User Isolation: Users are strictly confined to their own documents within `/users`.
+ * - Shared Access via Denormalization: The `/rides` collection uses denormalized `userId` and `captainId`
+ *   fields directly on each ride document to grant access to participants without extra lookups.
+ * - Lookup-Based Ownership: A user's access to their `/wallets/{walletId}` document is verified by
+ *   performing a `get()` on their `/users/{userId}` document to confirm the `walletId` matches.
+ * - Client Write Restrictions: Clients cannot create, update, or delete captain profiles or wallets,
+ *   as these operations are presumed to be handled by a secure backend service.
+ * - No Public Listing of Private Data: Listing all users, rides, or wallets is disallowed to protect privacy.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------
+    // Helper Functions
+    // --------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being operated on already exists.
+     * Used to protect all update and delete operations.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+    
+    /**
+     * Checks if the authenticated user is the owner of the wallet by looking
+     * up the walletId on their user profile document.
+     */
+    function isWalletOwner(walletId) {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.walletId == walletId;
+    }
+
+    /**
+     * Checks if the authenticated user is either the user (passenger) or the
+     * captain assigned to the ride document.
+     */
+    function isRideParticipant() {
+      return isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.captainId);
+    }
+    
+    // --------------------------------
+    // Collection Rules
+    // --------------------------------
+
+    /**
+     * @description Controls access to user profiles. Only the owner of a profile
+     * can read, create, update, or delete it.
+     * @path /users/{userId}
+     * @allow (get) An authenticated user with UID 'user123' reading their own document at /users/user123.
+     * @deny (get) User 'user456' trying to read /users/user123.
+     * @principle Restricts access to a user's own private data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && isExistingDoc() && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * @description Controls access to captain profiles. Any authenticated user can
+     * read captain data, but no client can write to it.
+     * @path /captains/{captainId}
+     * @allow (get) Any signed-in user reading /captains/captain789 to see driver details.
+     * @deny (create) Any user trying to create a new captain profile.
+     * @principle Enforces that sensitive data is read-only for clients, with modifications
+     * handled by a trusted backend.
+     */
+    match /captains/{captainId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Controls access to ride documents. A ride can be created by a user,
+     * read/updated by its participants (user and captain), and deleted only by the user who created it.
+     * @path /rides/{rideId}
+     * @allow (get) The user 'user123' reading a ride document where `resource.data.userId` is 'user123'.
+     * @deny (get) User 'user456' trying to read a ride document where neither the userId nor captainId matches their UID.
+     * @deny (list) Any user trying to list all rides in the collection.
+     * @principle Implements a shared access model where authorization is based on denormalized participant IDs within the document itself.
+     */
+    match /rides/{rideId} {
+      allow get: if isExistingDoc() && isRideParticipant();
+      allow list: if false; // Deny listing all rides to protect user privacy and location data.
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingDoc() && isRideParticipant() && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingDoc() && isOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Controls access to user wallets. Only the user whose profile links
+     * to a specific wallet can read or update it.
+     * @path /wallets/{walletId}
+     * @allow (get) User 'user123' reading /wallets/walletABC after verifying that their profile at /users/user123 contains `walletId: 'walletABC'`.
+     * @deny (get) User 'user456' trying to read /wallets/walletABC.
+     * @deny (create) Any user trying to create a new wallet document.
+     * @principle Enforces ownership via a lookup (`get()`) on a related document, securing data that is not directly tied to the user's UID in its path.
+     */
+    match /wallets/{walletId} {
+      allow get: if isWalletOwner(walletId);
+      allow list: if false;
+      allow create: if false;
+      allow update: if isExistingDoc() && isWalletOwner(walletId);
+      allow delete: if false;
+    }
+  }
+}

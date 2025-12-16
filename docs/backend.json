@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the RapidGo application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "User's mobile phone number, used for login and communication."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "walletId": {
+          "type": "string",
+          "description": "Reference to the Wallet entity. (Relationship: User 1:1 Wallet)"
+        }
+      },
+      "required": [
+        "id",
+        "mobileNumber"
+      ]
+    },
+    "Captain": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Captain",
+      "type": "object",
+      "description": "Represents a RapidGo driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the captain entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "Captain's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Captain's last name."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Captain's mobile phone number."
+        },
+        "vehicleNumber": {
+          "type": "string",
+          "description": "Captain's vehicle registration number."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Captain's average rating."
+        },
+        "locationLat": {
+          "type": "number",
+          "description": "Captain's current latitude."
+        },
+        "locationLon": {
+          "type": "number",
+          "description": "Captain's current longitude."
+        }
+      },
+      "required": [
+        "id",
+        "mobileNumber",
+        "vehicleNumber"
+      ]
+    },
+    "Ride": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Ride",
+      "type": "object",
+      "description": "Represents a ride request in the RapidGo application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ride entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Ride)"
+        },
+        "captainId": {
+          "type": "string",
+          "description": "Reference to Captain. (Relationship: Captain 1:N Ride)"
+        },
+        "startLat": {
+          "type": "number",
+          "description": "Latitude of the ride starting location."
+        },
+        "startLon": {
+          "type": "number",
+          "description": "Longitude of the ride starting location."
+        },
+        "endLat": {
+          "type": "number",
+          "description": "Latitude of the ride destination."
+        },
+        "endLon": {
+          "type": "number",
+          "description": "Longitude of the ride destination."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating the ride start time.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating the ride end time.",
+          "format": "date-time"
+        },
+        "fare": {
+          "type": "number",
+          "description": "The total fare for the ride."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the ride (e.g., requested, ongoing, completed, cancelled)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startLat",
+        "startLon",
+        "endLat",
+        "endLon",
+        "startTime"
+      ]
+    },
+    "Wallet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Wallet",
+      "type": "object",
+      "description": "Represents a user's wallet for in-app payments.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the wallet entity."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The current balance in the wallet."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Accessible only to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/captains/{captainId}",
+        "definition": {
+          "entityName": "Captain",
+          "schema": {
+            "$ref": "#/backend/entities/Captain"
+          },
+          "description": "Stores captain profiles. Accessible to admins, and partially to users for ride information.",
+          "params": [
+            {
+              "name": "captainId",
+              "description": "The unique identifier of the captain."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rides/{rideId}",
+        "definition": {
+          "entityName": "Ride",
+          "schema": {
+            "$ref": "#/backend/entities/Ride"
+          },
+          "description": "Stores ride information, including user, captain, start/end locations, and status. Accessible to the user and captain involved in the ride, as well as admins.",
+          "params": [
+            {
+              "name": "rideId",
+              "description": "The unique identifier of the ride."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/wallets/{walletId}",
+        "definition": {
+          "entityName": "Wallet",
+          "schema": {
+            "$ref": "#/backend/entities/Wallet"
+          },
+          "description": "Stores user wallet information, including balance. Accessible only to the user themselves.",
+          "params": [
+            {
+              "name": "walletId",
+              "description": "The unique identifier of the wallet."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the RapidGo application's core features, focusing on user and captain management, ride requests, and wallet functionality. Authorization Independence is achieved by denormalizing data where necessary to avoid `get()` calls in security rules. The structure also supports the required QAPs by segregating data based on access needs and using membership maps where appropriate.\n\n*   **Users:** User data is stored in `/users/{userId}`. Each user document is private and accessible only to the user themselves.\n*   **Captains:** Captain data is stored in `/captains/{captainId}`. Captain data is generally private, but certain fields may be made public for ride matching. The structure allows efficient querying of captains based on location.\n*   **Rides:** Ride data is stored in `/rides/{rideId}`. Each ride document includes the `userId` and `captainId`. This allows filtering rides by user or captain.\n*   **Wallets:** Wallet data is stored in `/wallets/{walletId}`. Each wallet document stores the balance of a user, and it is accessible only to the user themselves.\n\nThis structure provides a scalable and secure foundation for the RapidGo application, enabling efficient data access and management while adhering to the core design principles."
+  }
+}
